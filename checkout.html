@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pago — MiniMarketWeb</title>
+  <link rel="icon" type="image/png" href="favicon/favicon.png">
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    .ck-panel { padding: 16px; }
+    .ck-panel h3 { font-size: 15px; font-weight: 700; color: #1B2F6B; margin-bottom: 14px; }
+    .ck-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ck-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+    /* Métodos de pago */
+    .pay-method { display: flex; gap: 10px; margin-bottom: 16px; }
+    .pay-opt {
+      flex: 1; border: 1.5px solid #e0e0e0; border-radius: 12px;
+      padding: 12px 8px; text-align: center;
+      font-size: 12px; font-weight: 600; color: #555;
+      cursor: pointer; transition: .2s;
+    }
+    .pay-opt.active { border-color: #1B2F6B; background: #EEF2FF; color: #1B2F6B; }
+    .pay-opt span { font-size: 20px; display: block; margin-bottom: 4px; }
+
+    /* Panel tarjeta */
+    #card-fields {
+      display: none;
+      background: #f5f7ff;
+      border: 1.5px solid #c7d0ff;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    #card-fields.visible { display: block; }
+    .card-preview {
+      background: linear-gradient(135deg, #1B2F6B, #2D4FA0);
+      border-radius: 14px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      color: #fff;
+      font-family: 'Courier New', monospace;
+    }
+    .card-preview .card-num-display {
+      font-size: 17px; font-weight: 700; letter-spacing: 2px;
+      margin-bottom: 10px; min-height: 24px; color: #fff;
+    }
+    .card-preview .card-meta {
+      display: flex; justify-content: space-between; align-items: flex-end;
+    }
+    .card-preview .card-label { font-size: 9px; opacity: .7; text-transform: uppercase; margin-bottom: 2px; }
+    .card-preview .card-val { font-size: 13px; font-weight: 600; }
+    .card-network { text-align: right; font-size: 11px; font-weight: 800; letter-spacing: 1px; opacity: .9; }
+
+    /* Nequi PSE */
+    #nequi-info {
+      display: none;
+      background: #f0fff4;
+      border: 1.5px solid #a8e6bf;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    #nequi-info.visible { display: block; }
+    .nequi-num { font-size: 20px; font-weight: 800; color: #218838; letter-spacing: 2px; }
+
+    /* Toggle login/guest */
+    .guest-toggle { display: flex; gap: 10px; padding: 16px 16px 0; }
+    .toggle-btn {
+      flex: 1; padding: 10px; border-radius: 9999px;
+      font-size: 13px; font-weight: 600;
+      border: 1.5px solid #e0e0e0; background: #fff; color: #666;
+    }
+    .toggle-btn.active { background: #1B2F6B; color: #fff; border-color: #1B2F6B; }
+
+    /* Resumen */
+    .order-summary-mini { background: #f9f9f9; border-radius: 14px; padding: 14px; margin: 0 16px 16px; }
+    .osi-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; }
+    .osi-name { color: #333; font-weight: 500; }
+    .osi-price { color: #1B2F6B; font-weight: 700; }
+    .osi-total { display: flex; justify-content: space-between; padding-top: 10px; border-top: 1px solid #e0e0e0; font-size: 16px; font-weight: 800; }
+    .osi-total .val { color: #1B2F6B; }
+
+    /* Selector domicilio */
+    .delivery-opts { margin-bottom: 16px; }
+    .delivery-opt {
+      display: flex; align-items: center; justify-content: space-between;
+      border: 1.5px solid #e0e0e0; border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 8px;
+      cursor: pointer; transition: .2s;
+    }
+    .delivery-opt.active { border-color: #1B2F6B; background: #EEF2FF; }
+    .delivery-opt .d-left { display: flex; align-items: center; gap: 10px; }
+    .delivery-opt .d-icon { font-size: 20px; }
+    .delivery-opt .d-name { font-size: 13px; font-weight: 700; color: #222; }
+    .delivery-opt .d-desc { font-size: 11px; color: #888; margin-top: 2px; }
+    .delivery-opt .d-price { font-size: 15px; font-weight: 800; color: #1B2F6B; }
+    .delivery-opt.active .d-name { color: #1B2F6B; }
+
+    /* Cuotas */
+    .cuotas-row {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 10px;
+    }
+    .cuotas-row label { font-size: 13px; font-weight: 600; color: #333; min-width: 80px; }
+    .cuotas-row select {
+      flex: 1;
+    }
+    .cuotas-info { font-size: 11px; color: #888; margin-bottom: 10px; }
+
+    @media (min-width: 768px) {
+      .ck-panel { max-width: 560px; margin: 0 auto; }
+      .pay-method { max-width: 560px; margin: 0 auto 16px; padding: 0 16px; }
+      .order-summary-mini { max-width: 560px; }
+    }
+  </style>
+</head>
+<body class="phone-page">
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span>●●● 100%</span></div>
+
+  <!-- BACK HEADER -->
+  <div class="m-back-header">
+    <button class="m-back-btn" onclick="history.back()"><i class="bi bi-arrow-left" style="font-size:20px;"></i></button>
+    <span class="m-back-title">Finalizar compra</span>
+  </div>
+
+  <div class="phone-scroll" id="checkout-flow">
+
+    <!-- ============ PASO 1: Datos + Pago ============ -->
+    <div id="step1">
+
+      <!-- STEPS INDICATOR -->
+      <div class="checkout-steps">
+        <div class="ck-step active">
+          <div class="ck-circle">1</div>
+          <span>Datos</span>
+        </div>
+        <div class="ck-line"></div>
+        <div class="ck-step">
+          <div class="ck-circle">2</div>
+          <span>Pago</span>
+        </div>
+        <div class="ck-line"></div>
+        <div class="ck-step">
+          <div class="ck-circle">3</div>
+          <span>Listo</span>
+        </div>
+      </div>
+
+      <!-- Toggle: Registrado / Invitado -->
+      <div class="guest-toggle">
+        <button class="toggle-btn active" id="btn-login" onclick="showMode('login')">
+          🔑 Ya tengo cuenta
+        </button>
+        <button class="toggle-btn" id="btn-guest" onclick="showMode('guest')">
+          👤 Continuar como invitado
+        </button>
+      </div>
+
+      <!-- === MODO LOGUEADO === -->
+      <div id="mode-login" class="ck-panel">
+        <h3>Iniciar sesión para continuar</h3>
+        <div class="input-group">
+          <label class="input-label">Correo electrónico</label>
+          <input class="m-input" type="email" id="ck-email" placeholder="correo@ejemplo.com">
+        </div>
+        <div class="input-group">
+          <label class="input-label">Contraseña</label>
+          <input class="m-input" type="password" id="ck-pass" placeholder="••••••••">
+        </div>
+        <button class="login-btn" onclick="handleLogin()" style="margin-bottom:12px;">Ingresar y continuar</button>
+        <p style="text-align:center;font-size:13px;color:#888;">¿No tienes cuenta? <a href="login.html" style="color:#1B2F6B;font-weight:700;">Regístrate gratis</a></p>
+        <div style="margin-top:12px;text-align:center;">
+          <button onclick="showMode('guest')" style="background:none;border:none;color:#1B2F6B;font-size:13px;font-weight:600;">Continuar sin cuenta →</button>
+        </div>
+      </div>
+
+      <!-- === MODO INVITADO === -->
+      <div id="mode-guest" class="ck-panel" style="display:none;">
+        <h3>📦 Datos de entrega</h3>
+        <div class="ck-row-2">
+          <div class="input-group">
+            <label class="input-label">Nombre</label>
+            <input class="m-input" id="g-name" type="text" placeholder="Tu nombre">
+          </div>
+          <div class="input-group">
+            <label class="input-label">Apellido</label>
+            <input class="m-input" id="g-lastname" type="text" placeholder="Apellido">
+          </div>
+        </div>
+        <div class="ck-row-2">
+          <div class="input-group">
+            <label class="input-label">Tipo de documento</label>
+            <select class="m-input" id="g-doctype" style="background:#fff;">
+              <option value="CC">Cédula de ciudadanía</option>
+              <option value="TI">Tarjeta de identidad</option>
+              <option value="NIT">NIT (empresa)</option>
+              <option value="CE">Cédula extranjería</option>
+              <option value="PP">Pasaporte</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label class="input-label">Número de identificación <span style="color:#DC3220;">*</span></label>
+            <input class="m-input" id="g-docnum" type="text" placeholder="Ej. 123456789" inputmode="numeric">
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Dirección de entrega</label>
+          <input class="m-input" id="g-address" type="text" placeholder="Calle, barrio, ciudad">
+        </div>
+        <div class="ck-row-2">
+          <div class="input-group">
+            <label class="input-label">Teléfono / WhatsApp</label>
+            <input class="m-input" id="g-phone" type="tel" placeholder="300 000 0000">
+          </div>
+          <div class="input-group">
+            <label class="input-label">Correo (para factura)</label>
+            <input class="m-input" id="g-email" type="email" placeholder="correo@email.com">
+          </div>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Notas adicionales (opcional)</label>
+          <input class="m-input" id="g-notes" type="text" placeholder="Apartamento, referencias...">
+        </div>
+
+        <!-- DOMICILIO -->
+        <h3 style="margin-top:8px;">🛵 Tipo de domicilio</h3>
+        <div class="delivery-opts">
+          <div class="delivery-opt active" id="del-local" onclick="selectDelivery('local')">
+            <div class="d-left">
+              <span class="d-icon">🏙️</span>
+              <div>
+                <div class="d-name">Local / Urbano</div>
+                <div class="d-desc">Dentro de la ciudad o urbanización</div>
+              </div>
+            </div>
+            <div class="d-price">$7.000</div>
+          </div>
+          <div class="delivery-opt" id="del-fuera" onclick="selectDelivery('fuera')">
+            <div class="d-left">
+              <span class="d-icon">🌄</span>
+              <div>
+                <div class="d-name">Fuera de urbanización</div>
+                <div class="d-desc">Corregimiento, pueblo o zona rural</div>
+              </div>
+            </div>
+            <div class="d-price">$12.000</div>
+          </div>
+        </div>
+
+        <!-- MÉTODO DE PAGO -->
+        <h3>💳 Método de pago</h3>
+        <div class="pay-method">
+          <div class="pay-opt active" id="pay-contra" onclick="selectPay('contra')">
+            <span>💵</span>Contra entrega
+          </div>
+          <div class="pay-opt" id="pay-nequi" onclick="selectPay('nequi')">
+            <span>📱</span>Nequi / PSE
+          </div>
+          <div class="pay-opt" id="pay-card" onclick="selectPay('card')">
+            <span>💳</span>Tarjeta
+          </div>
+        </div>
+
+        <!-- INFO NEQUI/PSE -->
+        <div id="nequi-info">
+          <p style="font-size:13px;font-weight:700;color:#218838;margin-bottom:8px;">📲 Realiza el pago a:</p>
+          <p class="nequi-num">300 000 0000</p>
+          <p style="font-size:12px;color:#555;margin-top:6px;">A nombre de: <strong>MiniMarketWeb</strong></p>
+          <p style="font-size:11px;color:#888;margin-top:6px;">Envía el comprobante por WhatsApp después de confirmar el pedido.</p>
+        </div>
+
+        <!-- CAMPOS TARJETA -->
+        <div id="card-fields">
+          <!-- Vista previa de la tarjeta -->
+          <div class="card-preview">
+            <div class="card-num-display" id="card-preview-num">•••• •••• •••• ••••</div>
+            <div class="card-meta">
+              <div>
+                <div class="card-label">Titular</div>
+                <div class="card-val" id="card-preview-name">NOMBRE APELLIDO</div>
+              </div>
+              <div>
+                <div class="card-label">Vence</div>
+                <div class="card-val" id="card-preview-exp">MM/AA</div>
+              </div>
+              <div class="card-network" id="card-preview-network">VISA</div>
+            </div>
+          </div>
+
+          <!-- Número de tarjeta -->
+          <div class="input-group">
+            <label class="input-label">Número de tarjeta <span style="color:#DC3220;">*</span></label>
+            <input class="m-input" id="card-num" type="text" placeholder="1234 5678 9012 3456"
+              inputmode="numeric" maxlength="19" oninput="formatCardNum(this)">
+          </div>
+
+          <!-- Titular -->
+          <div class="input-group">
+            <label class="input-label">Nombre en la tarjeta <span style="color:#DC3220;">*</span></label>
+            <input class="m-input" id="card-name" type="text" placeholder="JUAN PÉREZ"
+              oninput="document.getElementById('card-preview-name').textContent = this.value.toUpperCase() || 'NOMBRE APELLIDO'">
+          </div>
+
+          <!-- Vencimiento + CVV -->
+          <div class="ck-row-2">
+            <div class="input-group">
+              <label class="input-label">Fecha de vencimiento <span style="color:#DC3220;">*</span></label>
+              <input class="m-input" id="card-exp" type="text" placeholder="MM/AA"
+                inputmode="numeric" maxlength="5" oninput="formatCardExp(this)">
+            </div>
+            <div class="input-group">
+              <label class="input-label">CVV / CVC <span style="color:#DC3220;">*</span></label>
+              <input class="m-input" id="card-cvv" type="password" placeholder="•••"
+                inputmode="numeric" maxlength="4">
+            </div>
+          </div>
+
+          <!-- Cuotas -->
+          <div class="cuotas-row">
+            <label for="card-cuotas">Cuotas</label>
+            <select class="m-input" id="card-cuotas" style="background:#fff;" onchange="updateCuotasInfo()">
+              <option value="1">1 cuota (pago total)</option>
+              <option value="3">3 cuotas sin interés</option>
+              <option value="6">6 cuotas sin interés</option>
+              <option value="12">12 cuotas</option>
+              <option value="24">24 cuotas</option>
+              <option value="36">36 cuotas</option>
+            </select>
+          </div>
+          <div class="cuotas-info" id="cuotas-info">Pago en 1 cuota — sin interés adicional.</div>
+        </div>
+
+        <!-- Resumen del pedido -->
+        <h3>🛒 Resumen del pedido</h3>
+        <div class="order-summary-mini" id="order-summary-mini"></div>
+
+        <button class="m-checkout-btn" style="margin:0 0 10px;" onclick="placeOrder()">
+          Confirmar pedido →
+        </button>
+      </div>
+    </div>
+
+    <!-- ============ CONFIRMACIÓN ============ -->
+    <div id="step3" style="display:none;">
+      <div class="order-confirm">
+        <div class="confirm-icon">✅</div>
+        <h2 class="confirm-title">¡Pedido confirmado!</h2>
+        <p class="confirm-sub">Gracias por tu compra. Recibirás tu pedido pronto.<br>Te contactaremos por WhatsApp para coordinar la entrega.</p>
+        <div class="order-number-box">
+          <div class="order-number-label">Número de pedido</div>
+          <div class="order-number" id="order-num">#MM-000000</div>
+        </div>
+        <div id="order-detail" style="text-align:left;margin-bottom:20px;"></div>
+        <button onclick="location.href='index.html'" style="background:#1B2F6B;color:#fff;border:none;border-radius:9999px;padding:14px 32px;font-size:15px;font-weight:700;width:100%;margin-bottom:12px;">
+          Volver al inicio
+        </button>
+        <button onclick="location.href='catalogo.html'" style="background:#fff;color:#1B2F6B;border:1.5px solid #1B2F6B;border-radius:9999px;padding:12px 32px;font-size:14px;font-weight:600;width:100%;">
+          Seguir comprando
+        </button>
+      </div>
+    </div>
+
+    <div style="height:24px;"></div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+let selectedPay = 'contra';
+let selectedDelivery = 'local';
+const DELIVERY_COSTS = { local: 7000, fuera: 12000 };
+
+/* ── Tarjeta: formato y previsualización ── */
+function formatCardNum(input) {
+  let v = input.value.replace(/\D/g, '').substring(0, 16);
+  let formatted = v.match(/.{1,4}/g)?.join(' ') || v;
+  input.value = formatted;
+  // Preview
+  let preview = v.padEnd(16, '•').match(/.{1,4}/g).join(' ');
+  document.getElementById('card-preview-num').textContent = preview;
+  // Red detecta tipo
+  const net = v.startsWith('4') ? 'VISA' : v.startsWith('5') ? 'MASTERCARD' : v.startsWith('3') ? 'AMEX' : '•••';
+  document.getElementById('card-preview-network').textContent = net;
+}
+
+function formatCardExp(input) {
+  let v = input.value.replace(/\D/g, '').substring(0, 4);
+  if (v.length >= 3) v = v.substring(0,2) + '/' + v.substring(2);
+  input.value = v;
+  document.getElementById('card-preview-exp').textContent = v || 'MM/AA';
+}
+
+function updateCuotasInfo() {
+  const sel = document.getElementById('card-cuotas');
+  const n = parseInt(sel.value);
+  const subtotal = cart.reduce((s,c) => s + c.price * c.qty, 0);
+  const disc = parseFloat(localStorage.getItem('mm_coupon_discount') || '0');
+  const delivery = DELIVERY_COSTS[selectedDelivery];
+  const total = subtotal - Math.round(subtotal * disc) + delivery;
+  if (n === 1) {
+    document.getElementById('cuotas-info').textContent = 'Pago en 1 cuota — sin interés adicional.';
+  } else if (n <= 6) {
+    const cuota = Math.ceil(total / n);
+    document.getElementById('cuotas-info').textContent = `${n} cuotas de $${cuota.toLocaleString('es-CO')} — sin interés.`;
+  } else {
+    const tasa = n === 12 ? 0.018 : n === 24 ? 0.022 : 0.025;
+    const cuota = Math.ceil(total * tasa * Math.pow(1+tasa,n) / (Math.pow(1+tasa,n)-1));
+    document.getElementById('cuotas-info').textContent = `${n} cuotas aprox. $${cuota.toLocaleString('es-CO')}/mes (tasa referencial).`;
+  }
+}
+
+/* ── Domicilio ── */
+function selectDelivery(type) {
+  selectedDelivery = type;
+  document.querySelectorAll('.delivery-opt').forEach(el => el.classList.remove('active'));
+  document.getElementById('del-' + type).classList.add('active');
+  renderOrderSummary();
+  if (selectedPay === 'card') updateCuotasInfo();
+}
+
+/* ── Método de pago ── */
+function selectPay(method) {
+  selectedPay = method;
+  document.querySelectorAll('.pay-opt').forEach(el => el.classList.remove('active'));
+  document.getElementById('pay-' + method).classList.add('active');
+  document.getElementById('card-fields').classList.toggle('visible', method === 'card');
+  document.getElementById('nequi-info').classList.toggle('visible', method === 'nequi');
+  if (method === 'card') updateCuotasInfo();
+}
+
+/* ── Toggle login/guest ── */
+function showMode(mode) {
+  document.getElementById('mode-login').style.display = mode === 'login' ? '' : 'none';
+  document.getElementById('mode-guest').style.display  = mode === 'guest' ? '' : 'none';
+  document.getElementById('btn-login').classList.toggle('active', mode === 'login');
+  document.getElementById('btn-guest').classList.toggle('active', mode === 'guest');
+}
+
+function handleLogin() {
+  const email = document.getElementById('ck-email').value.trim();
+  const pass  = document.getElementById('ck-pass').value.trim();
+  if (!email || !pass) { showToast('⚠️ Completa email y contraseña'); return; }
+  localStorage.setItem('mm_user', JSON.stringify({ name: email.split('@')[0], email }));
+  showToast('✅ Sesión iniciada');
+  setTimeout(() => showMode('guest'), 500);
+}
+
+/* ── Resumen del pedido ── */
+function renderOrderSummary() {
+  const disc     = parseFloat(localStorage.getItem('mm_coupon_discount') || '0');
+  const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  const descuento = Math.round(subtotal * disc);
+  const delivery = DELIVERY_COSTS[selectedDelivery];
+  const total    = subtotal - descuento + delivery;
+
+  const items = cart.map(c => `
+    <div class="osi-row">
+      <span class="osi-name">${c.name} ×${c.qty}</span>
+      <span class="osi-price">$${(c.price * c.qty).toLocaleString('es-CO')}</span>
+    </div>`).join('');
+
+  const discRow = descuento > 0
+    ? `<div class="osi-row"><span class="osi-name">Descuento cupón</span><span style="color:#218838;font-weight:700;">−$${descuento.toLocaleString('es-CO')}</span></div>`
+    : '';
+  const delLabel = selectedDelivery === 'local' ? 'Domicilio local' : 'Domicilio fuera de urbanización';
+  const delRow   = `<div class="osi-row"><span class="osi-name">${delLabel}</span><span class="osi-price">$${delivery.toLocaleString('es-CO')}</span></div>`;
+  const totalRow = `<div class="osi-total"><span>Total a pagar</span><span class="val">$${total.toLocaleString('es-CO')}</span></div>`;
+
+  document.getElementById('order-summary-mini').innerHTML = items + discRow + delRow + totalRow;
+}
+
+/* ── Confirmar pedido ── */
+function placeOrder() {
+  const name    = document.getElementById('g-name').value.trim();
+  const address = document.getElementById('g-address').value.trim();
+  const phone   = document.getElementById('g-phone').value.trim();
+  const doctype = document.getElementById('g-doctype').value;
+  const docnum  = document.getElementById('g-docnum').value.trim();
+
+  if (!name || !address || !phone) {
+    showToast('⚠️ Completa nombre, dirección y teléfono'); return;
+  }
+  if (!docnum) {
+    showToast('⚠️ El número de identificación es obligatorio para facturar'); return;
+  }
+  if (!/^\d{5,15}$/.test(docnum)) {
+    showToast('⚠️ Número de documento inválido (solo dígitos, 5-15 caracteres)'); return;
+  }
+
+  // Validar campos tarjeta si aplica
+  if (selectedPay === 'card') {
+    const num  = document.getElementById('card-num').value.replace(/\s/g,'');
+    const cname= document.getElementById('card-name').value.trim();
+    const exp  = document.getElementById('card-exp').value.trim();
+    const cvv  = document.getElementById('card-cvv').value.trim();
+    if (num.length < 15) { showToast('⚠️ Número de tarjeta inválido'); return; }
+    if (!cname)          { showToast('⚠️ Escribe el nombre en la tarjeta'); return; }
+    if (!/^\d{2}\/\d{2}$/.test(exp)) { showToast('⚠️ Fecha de vencimiento inválida (MM/AA)'); return; }
+    if (cvv.length < 3)  { showToast('⚠️ CVV inválido'); return; }
+  }
+
+  // Generar número de orden
+  const orderNum   = '#MM-' + Date.now().toString().slice(-6);
+  const disc       = parseFloat(localStorage.getItem('mm_coupon_discount') || '0');
+  const subtotal   = cart.reduce((s,c) => s + c.price * c.qty, 0);
+  const descuento  = Math.round(subtotal * disc);
+  const delivery   = DELIVERY_COSTS[selectedDelivery];
+  const total      = subtotal - descuento + delivery;
+  const payLabels  = { contra:'Contra entrega', nequi:'Nequi / PSE', card:'Tarjeta de crédito/débito' };
+  const delLabels  = { local:'Local / Urbano ($7.000)', fuera:'Fuera de urbanización ($12.000)' };
+  const cuotas     = selectedPay === 'card' ? document.getElementById('card-cuotas').value : null;
+
+  const order = {
+    orderNum, name, address, phone,
+    doctype, docnum,
+    email  : document.getElementById('g-email').value.trim(),
+    notes  : document.getElementById('g-notes').value.trim(),
+    cart   : [...cart], subtotal, descuento, delivery, total,
+    pay    : selectedPay,
+    cuotas : cuotas,
+    deliveryType: selectedDelivery,
+    date   : new Date().toLocaleString('es-CO')
+  };
+  localStorage.setItem('mm_last_order', JSON.stringify(order));
+
+  // Limpiar carrito
+  cart = [];
+  localStorage.removeItem('mm_cart');
+  localStorage.removeItem('mm_coupon_discount');
+  localStorage.removeItem('mm_coupon_code');
+
+  // Mostrar confirmación
+  document.getElementById('step1').style.display  = 'none';
+  document.getElementById('step3').style.display  = '';
+  document.getElementById('order-num').textContent = orderNum;
+
+  const cuotasTxt = cuotas && parseInt(cuotas) > 1
+    ? `<div style="font-size:13px;color:#555;margin-bottom:6px;">📅 Cuotas: <strong>${cuotas}</strong></div>`
+    : '';
+
+  document.getElementById('order-detail').innerHTML = `
+    <div style="background:#f9f9f9;border-radius:12px;padding:14px;">
+      <div style="font-size:13px;color:#555;margin-bottom:6px;">👤 <strong>${name}</strong></div>
+      <div style="font-size:13px;color:#555;margin-bottom:6px;">🪪 ${doctype}: ${docnum}</div>
+      <div style="font-size:13px;color:#555;margin-bottom:6px;">📍 ${address}</div>
+      <div style="font-size:13px;color:#555;margin-bottom:6px;">📱 ${phone}</div>
+      <div style="font-size:13px;color:#555;margin-bottom:6px;">🛵 ${delLabels[selectedDelivery]}</div>
+      <div style="font-size:13px;color:#555;margin-bottom:6px;">💳 ${payLabels[selectedPay]}</div>
+      ${cuotasTxt}
+      <div style="font-size:15px;font-weight:800;color:#1B2F6B;margin-top:8px;">Total: $${total.toLocaleString('es-CO')}</div>
+    </div>
+  `;
+}
+
+/* ── Init ── */
+document.addEventListener('DOMContentLoaded', () => {
+  if (cart.length === 0) {
+    document.getElementById('checkout-flow').innerHTML = `
+      <div style="text-align:center;padding:60px 24px;">
+        <div style="font-size:56px;margin-bottom:16px;">🛒</div>
+        <p style="font-size:18px;font-weight:700;margin-bottom:16px;">Tu carrito está vacío</p>
+        <a href="catalogo.html"><button style="background:#1B2F6B;color:#fff;border:none;border-radius:9999px;padding:14px 32px;font-size:15px;font-weight:700;">Ver productos</button></a>
+      </div>
+    `;
+    return;
+  }
+  renderOrderSummary();
+  const user = getUser();
+  if (user) {
+    showMode('guest');
+    if (user.email) document.getElementById('g-email').value = user.email;
+    if (user.name)  document.getElementById('g-name').value  = user.name;
+  }
+});
+</script>
+</body>
+</html>

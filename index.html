@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inicio — MiniMarketWeb</title>
+  <link rel="icon" type="image/png" href="favicon/favicon.png">
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="phone-page">
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span>●●● 100%</span></div>
+
+  <!-- ANNOUNCEMENT BAR (solo desktop) -->
+  <div class="ann-bar" id="ann-bar">
+    🚚 Envío gratis en pedidos mayores a $50.000 &nbsp;·&nbsp; Cupón: <strong>BIENVENIDO</strong> para 5% off
+  </div>
+
+  <!-- HEADER -->
+  <div class="m-header">
+    <a href="index.html">
+      <img class="m-logo-img" src="logos/logo.png" alt="MiniMarketWeb"
+        onerror="this.outerHTML='<span style=\'font-size:18px;font-weight:900;color:#1B2F6B;letter-spacing:-0.5px;\'>MiniMarket<span style=\'color:#DC3220;\'>Web</span></span>'">
+    </a>
+
+    <!-- Nav links — solo visibles en desktop via CSS -->
+    <nav class="d-nav-links">
+      <a href="index.html" class="active">Inicio</a>
+      <a href="catalogo.html">Tienda</a>
+      <a href="nosotros.html">Nosotros</a>
+    </nav>
+
+    <!-- Search inline en header (desktop) -->
+    <div class="m-search" style="display:none;" id="header-search">
+      <i class="bi bi-search" style="color:#aaa;font-size:15px;"></i>
+      <input type="text" id="search-input-hdr" placeholder="Buscar productos..." oninput="filterBySearch(this.value)">
+    </div>
+
+    <div class="m-header-right">
+      <a href="carrito.html">
+        <button class="m-icon-btn" aria-label="Carrito" style="position:relative">
+          <i class="bi bi-bag" style="font-size:19px;color:#333;"></i>
+          <div class="cart-badge" id="cb1">0</div>
+        </button>
+      </a>
+      <a href="login.html">
+        <button class="m-icon-btn" aria-label="Cuenta">
+          <i class="bi bi-person" style="font-size:20px;color:#333;"></i>
+        </button>
+      </a>
+    </div>
+  </div>
+
+  <div class="phone-scroll" id="main-scroll">
+
+    <!-- Search bar (solo en mobile, debajo del header) -->
+    <div class="m-search m-search-standalone" style="margin-bottom:0;" id="mobile-search">
+      <i class="bi bi-search" style="color:#aaa;font-size:15px;"></i>
+      <input type="text" id="search-input" placeholder="Buscar productos, marcas..." oninput="filterBySearch(this.value)">
+    </div>
+
+    <!-- HERO -->
+    <div class="m-hero">
+      <div class="m-hero-text">
+        <div class="m-hero-tag">🛒 Ahorra inteligente</div>
+        <h2>Todo lo que<br>necesitas,<br>en un clic</h2>
+        <p>Granos, aseo y mucho más<br>con envío a domicilio</p>
+        <a href="catalogo.html"><div class="m-hero-btn">Ver ofertas →</div></a>
+      </div>
+      <img class="m-hero-img" src="img/arroz.png" alt="Productos MiniMarketWeb" onerror="this.style.display='none'">
+    </div>
+
+    <!-- PACKS DESCUENTO -->
+    <div class="m-sec">
+      <span class="m-sec-title">🏷️ Descuentos especiales</span>
+    </div>
+    <div style="display:flex;gap:12px;overflow-x:auto;padding:0 16px 12px;scrollbar-width:none;">
+      <div style="min-width:180px;background:linear-gradient(135deg,#fff7ed,#fef3c7);border:1.5px solid #fcd34d;border-radius:14px;padding:14px;flex-shrink:0;">
+        <span style="background:#DC3220;color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:8px;display:inline-block;margin-bottom:6px;">-15% OFF</span>
+        <p style="font-size:13px;font-weight:800;color:#1B2F6B;margin-bottom:3px;">Pack Desayuno</p>
+        <p style="font-size:11px;color:#888;margin-bottom:8px;">Leche + Huevos + Pan</p>
+        <button onclick="addPackToCart([5,6,15]);showToast('🎉 Pack Desayuno agregado')"
+          style="background:#1B2F6B;color:#fff;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;border:none;width:100%;">Agregar pack</button>
+      </div>
+      <div style="min-width:180px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #86efac;border-radius:14px;padding:14px;flex-shrink:0;">
+        <span style="background:#DC3220;color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:8px;display:inline-block;margin-bottom:6px;">-10% OFF</span>
+        <p style="font-size:13px;font-weight:800;color:#1B2F6B;margin-bottom:3px;">Pack Limpieza</p>
+        <p style="font-size:11px;color:#888;margin-bottom:8px;">Ariel + Papel Higiénico</p>
+        <button onclick="addPackToCart([13,14]);showToast('🎉 Pack Limpieza agregado')"
+          style="background:#1B2F6B;color:#fff;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;border:none;width:100%;">Agregar pack</button>
+      </div>
+      <div style="min-width:180px;background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1.5px solid #93c5fd;border-radius:14px;padding:14px;flex-shrink:0;">
+        <span style="background:#DC3220;color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:8px;display:inline-block;margin-bottom:6px;">-12% OFF</span>
+        <p style="font-size:13px;font-weight:800;color:#1B2F6B;margin-bottom:3px;">Pack Básico</p>
+        <p style="font-size:11px;color:#888;margin-bottom:8px;">Arroz + Aceite + Azúcar</p>
+        <button onclick="addPackToCart([1,2,3]);showToast('🎉 Pack Básico agregado')"
+          style="background:#1B2F6B;color:#fff;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;border:none;width:100%;">Agregar pack</button>
+      </div>
+    </div>
+
+    <!-- CATEGORÍAS -->
+    <div class="m-sec">
+      <span class="m-sec-title">Categorías</span>
+      <a href="catalogo.html"><button class="m-see-all">Ver todas</button></a>
+    </div>
+    <div class="m-cats" id="cats-scroll">
+      <button class="m-cat active" data-cat="todos" onclick="filterCat(this)">Todos</button>
+      <button class="m-cat" data-cat="granos"    onclick="filterCat(this)">Granos</button>
+      <button class="m-cat" data-cat="lacteos"   onclick="filterCat(this)">Lácteos</button>
+      <button class="m-cat" data-cat="bebidas"   onclick="filterCat(this)">Bebidas</button>
+      <button class="m-cat" data-cat="aseo"      onclick="filterCat(this)">Aseo</button>
+      <button class="m-cat" data-cat="enlatados" onclick="filterCat(this)">Enlatados</button>
+      <button class="m-cat" data-cat="snacks"    onclick="filterCat(this)">Snacks</button>
+      <button class="m-cat" data-cat="panaderia" onclick="filterCat(this)">Panadería</button>
+      <button class="m-cat" data-cat="aceites"   onclick="filterCat(this)">Aceites</button>
+    </div>
+
+    <!-- GRID PRODUCTOS -->
+    <div class="m-sec">
+      <span class="m-sec-title" id="grid-title">Más Vendidos</span>
+      <a href="catalogo.html"><button class="m-see-all">Ver todos</button></a>
+    </div>
+    <div class="m-grid" id="prod-grid"></div>
+
+    <div class="m-upsell-bar">🚚 Envío gratis en pedidos mayores a $50.000</div>
+
+    <!-- TRUST BAR (desktop) -->
+    <div class="trust-bar">
+      <div class="trust-item">
+        <span class="trust-icon"><i class="bi bi-truck" style="color:#1B2F6B;"></i></span>
+        <div class="trust-text"><strong>Envío rápido</strong><span>En 24–48 horas</span></div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon"><i class="bi bi-shield-lock" style="color:#1B2F6B;"></i></span>
+        <div class="trust-text"><strong>Pago seguro</strong><span>SSL garantizado</span></div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon"><i class="bi bi-arrow-counterclockwise" style="color:#1B2F6B;"></i></span>
+        <div class="trust-text"><strong>Devoluciones</strong><span>30 días sin preguntas</span></div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon"><i class="bi bi-chat-dots" style="color:#1B2F6B;"></i></span>
+        <div class="trust-text"><strong>Soporte 24/7</strong><span>WhatsApp disponible</span></div>
+      </div>
+    </div>
+
+    <!-- FOOTER (desktop) -->
+    <footer class="d-footer">
+      <div class="d-footer-grid">
+        <div>
+          <h4>MiniMarketWeb</h4>
+          <p style="font-size:13px;color:rgba(255,255,255,.6);line-height:1.6;">Tu tienda de confianza para productos de canasta familiar. Frescura y calidad garantizada.</p>
+        </div>
+        <div>
+          <h4>Tienda</h4>
+          <ul>
+            <li onclick="location.href='catalogo.html'">Catálogo</li>
+            <li>Ofertas</li>
+            <li>Packs especiales</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Ayuda</h4>
+          <ul>
+            <li>Preguntas frecuentes</li>
+            <li>Envíos</li>
+            <li>Devoluciones</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contacto</h4>
+          <ul>
+            <li>WhatsApp</li>
+            <li>Email</li>
+            <li onclick="location.href='nosotros.html'">Nosotros</li>
+          </ul>
+        </div>
+      </div>
+      <div class="d-footer-copy">© 2024 MiniMarketWeb — Proyecto SENA ADSO · David Gómez</div>
+    </footer>
+
+    <div style="height:16px;"></div>
+  </div>
+
+  <!-- BOTTOM NAV (mobile) -->
+  <div class="m-bot-nav">
+    <a href="index.html" class="m-nav-item active">
+      <i class="bi bi-house-fill" style="font-size:20px;"></i>
+      Inicio
+    </a>
+    <a href="catalogo.html" class="m-nav-item">
+      <i class="bi bi-grid" style="font-size:19px;"></i>
+      Tienda
+    </a>
+    <a href="carrito.html" class="m-nav-item" style="position:relative;">
+      <i class="bi bi-bag" style="font-size:19px;"></i>
+      Carrito
+    </a>
+    <a href="nosotros.html" class="m-nav-item">
+      <i class="bi bi-person" style="font-size:20px;"></i>
+      Nosotros
+    </a>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+// Responsive: mostrar search en header en desktop
+function checkResponsive() {
+  const isDesktop = window.innerWidth >= 768;
+  const hdrSearch = document.getElementById('header-search');
+  const mobileSearch = document.getElementById('mobile-search');
+  if (hdrSearch) hdrSearch.style.display = isDesktop ? 'flex' : 'none';
+  if (mobileSearch) mobileSearch.style.display = isDesktop ? 'none' : 'flex';
+}
+window.addEventListener('resize', checkResponsive);
+checkResponsive();
+
+// Renderizar grid desde PRODUCTS
+function renderGrid(products) {
+  const grid = document.getElementById('prod-grid');
+  if (!products.length) {
+    grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:32px;color:#888;">No se encontraron productos.</p>';
+    return;
+  }
+  grid.innerHTML = products.map(p => `
+    <div class="m-card">
+      ${p.badge === 'Oferta' ? '<span class="badge-sale">Oferta</span>' : ''}
+      ${p.badge === 'Nuevo'  ? '<span class="badge-new">Nuevo</span>'   : ''}
+      <img class="m-card-img" src="${p.img}" alt="${p.name}" onerror="this.src='img/logo.png'">
+      <div class="m-card-body">
+        <div class="m-card-name">${p.name}</div>
+        <div class="m-card-price">$${p.price.toLocaleString('es-CO')}</div>
+        <button class="m-card-btn" onclick="addToCart(${p.id})">Agregar +</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterCat(btn) {
+  document.querySelectorAll('.m-cat').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const cat = btn.dataset.cat;
+  document.getElementById('grid-title').textContent = cat === 'todos' ? 'Más Vendidos' : btn.textContent;
+  const filtered = cat === 'todos' ? PRODUCTS : PRODUCTS.filter(p => p.category === cat);
+  renderGrid(filtered);
+  document.getElementById('search-input') && (document.getElementById('search-input').value = '');
+}
+
+function filterBySearch(term) {
+  // Sync both search inputs
+  document.querySelectorAll('#search-input, #search-input-hdr').forEach(el => {
+    if (el.value !== term) el.value = term;
+  });
+  if (!term.trim()) {
+    renderGrid(PRODUCTS);
+    document.getElementById('grid-title').textContent = 'Más Vendidos';
+    return;
+  }
+  const t = term.toLowerCase();
+  const filtered = PRODUCTS.filter(p => p.name.toLowerCase().includes(t) || p.category.toLowerCase().includes(t));
+  document.getElementById('grid-title').textContent = `Resultados: "${term}"`;
+  renderGrid(filtered);
+  // Deactivate category chips
+  document.querySelectorAll('.m-cat').forEach(b => b.classList.remove('active'));
+}
+
+// Render inicial
+renderGrid(PRODUCTS);
+</script>
+</body>
+</html>

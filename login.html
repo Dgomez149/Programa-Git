@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso — MiniMarketWeb</title>
+  <link rel="icon" type="image/png" href="favicon/favicon.png">
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="phone-page">
+<div class="phone">
+  <div class="status-bar"><span>9:41</span><span>●●● 100%</span></div>
+
+  <!-- BACK HEADER -->
+  <div class="m-back-header">
+    <button class="m-back-btn" onclick="history.back()">←</button>
+    <span class="m-back-title">Mi cuenta</span>
+  </div>
+
+  <div class="phone-scroll">
+    <div class="login-wrap">
+      <div class="login-logo">
+        <img src="logos/logo.png" alt="MiniMarketWeb" onerror="this.style.display='none'">
+      </div>
+      <h2>¡Bienvenido!</h2>
+      <p class="sub">Inicia sesión para acceder a tu cuenta</p>
+
+      <div class="input-group">
+        <label class="input-label">Correo electrónico</label>
+        <input class="m-input" type="email" id="email" placeholder="correo@ejemplo.com">
+      </div>
+      <div class="input-group">
+        <label class="input-label">Contraseña</label>
+        <input class="m-input" type="password" id="password" placeholder="••••••••">
+      </div>
+      <p class="forgot">¿Olvidaste tu contraseña?</p>
+
+      <button class="login-btn" onclick="handleLogin()">Iniciar sesión</button>
+
+      <div class="divider">
+        <div class="divider-line"></div>
+        <span>O continúa con</span>
+        <div class="divider-line"></div>
+      </div>
+      <div class="social-btns">
+        <button class="social-btn" onclick="showToast('🔜 Google Sign-In próximamente')">
+          <span>🇬</span> Google
+        </button>
+        <button class="social-btn" onclick="showToast('🔜 Facebook próximamente')">
+          <span>📘</span> Facebook
+        </button>
+      </div>
+
+      <p class="register-link">¿No tienes cuenta? <a href="acceso.html">Regístrate gratis</a></p>
+
+      <div style="margin-top:16px;text-align:center;">
+        <a href="checkout.html" style="color:#1B2F6B;font-size:13px;font-weight:600;">Continuar sin cuenta →</a>
+      </div>
+    </div>
+    <div style="height:24px;"></div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+function handleLogin() {
+  const email = document.getElementById('email').value.trim();
+  const pass  = document.getElementById('password').value.trim();
+  if (!email || !pass) { showToast('⚠️ Completa todos los campos'); return; }
+  if (!email.includes('@')) { showToast('⚠️ Correo no válido'); return; }
+  // Mock login — guardar sesión
+  localStorage.setItem('mm_user', JSON.stringify({ name: email.split('@')[0], email }));
+  showToast('✅ ¡Bienvenido de nuevo!');
+  // Redirigir: si venía del carrito → checkout, si no → index
+  setTimeout(() => {
+    const redirect = localStorage.getItem('mm_redirect') || 'index.html';
+    localStorage.removeItem('mm_redirect');
+    location.href = redirect;
+  }, 800);
+}
+</script>
+</body>
+</html>
